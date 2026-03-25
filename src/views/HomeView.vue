@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { useMouseParallax } from '@/composables/useAnimations'
+import { useTypewriter } from '@/composables/useTypewriter'
 import StatCard from '@/components/StatCard.vue'
 import ProjectCard from '@/components/ProjectCard.vue'
 import type { Project } from '@/types'
@@ -8,8 +9,15 @@ import type { Project } from '@/types'
 const { x, y } = useMouseParallax()
 const heroReady = ref(false)
 
+const { displayText, showCursor, startTyping } = useTypewriter({
+  text: '数字世界',
+  speed: 150,
+  delay: 600
+})
+
 onMounted(() => {
   setTimeout(() => { heroReady.value = true }, 100)
+  startTyping()
 })
 
 const stats = [
@@ -63,7 +71,7 @@ const featuredProjects: Project[] = [
 
           <h1 class="hero__title stagger-2">
             用代码编织<br>
-            <span class="text-gradient">数字世界</span>的未来
+            <span class="text-gradient typewriter">{{ displayText }}<span v-if="showCursor" class="cursor">|</span></span>的未来
           </h1>
 
           <p class="hero__subtitle stagger-3">
@@ -241,6 +249,23 @@ const featuredProjects: Project[] = [
   line-height: 1.15;
   letter-spacing: -0.03em;
   margin-bottom: var(--space-lg);
+}
+
+.typewriter {
+  display: inline-block;
+  position: relative;
+}
+
+.cursor {
+  display: inline-block;
+  margin-left: 2px;
+  animation: blink 0.8s ease-in-out infinite;
+  -webkit-text-fill-color: var(--aurora-cyan);
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
 }
 
 .hero__subtitle {
