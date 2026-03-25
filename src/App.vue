@@ -2,11 +2,14 @@
 import TheNavbar from './components/TheNavbar.vue'
 import TheFooter from './components/TheFooter.vue'
 import AuroraBackground from './components/AuroraBackground.vue'
+import BackToTop from './components/BackToTop.vue'
+import RouteProgressBar from './components/RouteProgressBar.vue'
 </script>
 
 <template>
   <div class="app-root noise-overlay">
     <AuroraBackground />
+    <RouteProgressBar />
     <TheNavbar />
     <main class="main-content">
       <router-view v-slot="{ Component }">
@@ -16,6 +19,7 @@ import AuroraBackground from './components/AuroraBackground.vue'
       </router-view>
     </main>
     <TheFooter />
+    <BackToTop />
   </div>
 </template>
 

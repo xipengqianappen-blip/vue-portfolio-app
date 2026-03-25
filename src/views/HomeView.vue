@@ -7,9 +7,38 @@ import type { Project } from '@/types'
 
 const { x, y } = useMouseParallax()
 const heroReady = ref(false)
+const typewriterText = ref('')
+const showCursor = ref(true)
+const typewriterComplete = ref(false)
+
+const targetText = '数字世界'
+const typingSpeed = 250
+
+const startTypewriter = () => {
+  let index = 0
+  typewriterText.value = ''
+  
+  const type = () => {
+    if (index < targetText.length) {
+      typewriterText.value += targetText[index]
+      index++
+      setTimeout(type, typingSpeed)
+    } else {
+      typewriterComplete.value = true
+      setTimeout(() => {
+        showCursor.value = false
+      }, 800)
+    }
+  }
+  
+  type()
+}
 
 onMounted(() => {
-  setTimeout(() => { heroReady.value = true }, 100)
+  setTimeout(() => { 
+    heroReady.value = true 
+    setTimeout(startTypewriter, 600)
+  }, 100)
 })
 
 const stats = [
@@ -63,7 +92,7 @@ const featuredProjects: Project[] = [
 
           <h1 class="hero__title stagger-2">
             用代码编织<br>
-            <span class="text-gradient">数字世界</span>的未来
+            <span class="text-gradient typewriter">{{ typewriterText }}<span v-if="showCursor" class="cursor">|</span></span>的未来
           </h1>
 
           <p class="hero__subtitle stagger-3">
@@ -239,8 +268,23 @@ const featuredProjects: Project[] = [
   font-size: clamp(2.5rem, 5vw, 3.8rem);
   font-weight: 700;
   line-height: 1.15;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.03em);
   margin-bottom: var(--space-lg);
+}
+
+.typewriter {
+  display: inline;
+}
+
+.cursor {
+  display: inline-block;
+  animation: blink 1s step-end infinite;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
 }
 
 .hero__subtitle {
