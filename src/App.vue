@@ -1,21 +1,28 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import TheNavbar from './components/TheNavbar.vue'
 import TheFooter from './components/TheFooter.vue'
 import AuroraBackground from './components/AuroraBackground.vue'
+import BackToTop from './components/BackToTop.vue'
+import LoadingBar from './components/LoadingBar.vue'
+
+const isLoading = ref(false)
 </script>
 
 <template>
   <div class="app-root noise-overlay">
+    <LoadingBar :loading="isLoading" />
     <AuroraBackground />
     <TheNavbar />
     <main class="main-content">
       <router-view v-slot="{ Component }">
-        <transition name="page" mode="out-in">
+        <transition name="page" mode="out-in" @before-enter="isLoading = true" @after-enter="isLoading = false">
           <component :is="Component" />
         </transition>
       </router-view>
     </main>
     <TheFooter />
+    <BackToTop />
   </div>
 </template>
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useIntersectionObserver } from '@/composables/useAnimations'
 import type { Project } from '@/types'
 
@@ -8,6 +9,19 @@ defineProps<{
 }>()
 
 const { elementRef, isVisible } = useIntersectionObserver(0.15)
+
+const isLiked = ref(false)
+const likeCount = ref(0)
+
+const toggleLike = () => {
+  if (isLiked.value) {
+    isLiked.value = false
+    likeCount.value--
+  } else {
+    isLiked.value = true
+    likeCount.value++
+  }
+}
 </script>
 
 <template>
@@ -33,6 +47,21 @@ const { elementRef, isVisible } = useIntersectionObserver(0.15)
       <h3 class="project-card__title">{{ project.title }}</h3>
       <p class="project-card__desc">{{ project.description }}</p>
     </div>
+
+    <button
+      class="project-card__like"
+      :class="{ liked: isLiked }"
+      @click.stop="toggleLike"
+      aria-label="点赞"
+    >
+      <svg v-if="isLiked" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <svg v-else width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span v-if="likeCount > 0" class="like-count">{{ likeCount }}</span>
+    </button>
   </article>
 </template>
 
@@ -42,6 +71,7 @@ const { elementRef, isVisible } = useIntersectionObserver(0.15)
   transition: all var(--duration-normal) var(--ease-out-expo),
               opacity var(--duration-slow) var(--ease-out-expo),
               transform var(--duration-slow) var(--ease-out-expo);
+  position: relative;
 }
 
 .project-card:hover {
@@ -133,5 +163,39 @@ const { elementRef, isVisible } = useIntersectionObserver(0.15)
   font-size: 0.88rem;
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+.project-card__like {
+  position: absolute;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  background: rgba(20, 20, 35, 0.8);
+  border: var(--border-subtle);
+  color: var(--text-secondary);
+  transition: all var(--duration-fast) var(--ease-out-expo);
+  backdrop-filter: blur(10px);
+}
+
+.project-card__like:hover {
+  border-color: rgba(244, 63, 94, 0.4);
+  background: rgba(244, 63, 94, 0.1);
+}
+
+.project-card__like.liked {
+  color: var(--aurora-rose);
+  border-color: rgba(244, 63, 94, 0.3);
+  background: rgba(244, 63, 94, 0.15);
+}
+
+.like-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-width: 16px;
+  text-align: center;
 }
 </style>
