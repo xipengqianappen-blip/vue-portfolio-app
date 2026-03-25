@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useIntersectionObserver } from '@/composables/useAnimations'
 import type { Project } from '@/types'
 
@@ -6,6 +7,18 @@ defineProps<{
   project: Project
   delay?: number
 }>()
+
+const liked = ref(false)
+const likeCount = ref(Math.floor(Math.random() * 50) + 10)
+
+const toggleLike = () => {
+  liked.value = !liked.value
+  if (liked.value) {
+    likeCount.value++
+  } else {
+    likeCount.value--
+  }
+}
 
 const { elementRef, isVisible } = useIntersectionObserver(0.15)
 </script>
@@ -32,6 +45,12 @@ const { elementRef, isVisible } = useIntersectionObserver(0.15)
       </div>
       <h3 class="project-card__title">{{ project.title }}</h3>
       <p class="project-card__desc">{{ project.description }}</p>
+      <button class="like-btn" :class="{ liked }" @click.stop="toggleLike">
+        <svg class="heart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+        <span class="like-count">{{ likeCount }}</span>
+      </button>
     </div>
   </article>
 </template>
@@ -99,10 +118,6 @@ const { elementRef, isVisible } = useIntersectionObserver(0.15)
   transform: translateY(0);
 }
 
-.project-card__body {
-  padding: var(--space-lg);
-}
-
 .project-card__tags {
   display: flex;
   flex-wrap: wrap;
@@ -133,5 +148,59 @@ const { elementRef, isVisible } = useIntersectionObserver(0.15)
   font-size: 0.88rem;
   color: var(--text-secondary);
   line-height: 1.6;
+}
+
+.like-btn {
+  position: absolute;
+  bottom: var(--space-md);
+  right: var(--space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--bg-card);
+  border: var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all var(--duration-fast) var(--ease-out-expo);
+  z-index: 10;
+}
+
+.like-btn:hover {
+  background: rgba(244, 63, 94, 0.1);
+  border-color: rgba(244, 63, 94, 0.3);
+  color: var(--aurora-rose);
+}
+
+.like-btn.liked {
+  color: var(--aurora-rose);
+  background: rgba(244, 63, 94, 0.1);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+.heart-icon {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.like-btn.liked .heart-icon {
+  fill: var(--aurora-rose);
+  stroke: var(--aurora-rose);
+  animation: heartBeat 0.4s var(--ease-out-expo);
+}
+
+@keyframes heartBeat {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+.project-card__body {
+  position: relative;
+  padding: var(--space-lg);
+  padding-bottom: calc(var(--space-lg) + 40px);
 }
 </style>
